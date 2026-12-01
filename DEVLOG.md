@@ -1,5 +1,11 @@
 # Devlog
 
+## 2026-11-30 — Fix false E readings: note-change confirmation now needs consecutive frames
+
+- **Root cause (useTuner.js, not the detector)**: the note-change counter only reset when a *different* candidate appeared, never when the current note was re-detected or a frame was silent. Stray wrong frames interleaved with the right note (A2 → its 3rd harmonic E4 during pick attack/decay) kept adding up until the display flipped to E. It also compared note *names*, so E2 ↔ E4 octave errors needed no confirmation at all
+- **Fix**: confirmation keyed by MIDI note; counter resets when the current note is seen again or on a silent/unclear frame, so a change needs N truly consecutive frames (3, or 6 for jumps > 7 semitones, was 5). Dropped unused `lastNoteRef`
+- Checked `pitchDetection.js` with a synthetic-string harness (all 6 strings × 5 harmonic profiles incl. missing fundamental, inharmonicity, noise, 8192 buffer): 1200/1200 correct, so the detector was left alone
+
 ## 2026-09-22 — Add Google Tag Manager (GTM-M5GKBML2)
 
 - Added GTM snippet to `index.html` head + body — since there's one shared `index.html` built for both `main` and `dev/*` branches, this covers prod and dev in a single edit

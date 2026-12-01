@@ -25,9 +25,8 @@ export function useTuner(a4 = 440) {
   const chordStaleTimerRef = useRef(null)
   const centsHistoryRef = useRef([])
   const freqHistoryRef = useRef([])
-  const lastNoteRef = useRef(null)
   const lastMidiRef = useRef(null)
-  const noteConfirmRef = useRef({ name: null, count: 0 })
+  const noteConfirmRef = useRef({ midi: null, count: 0 })
   const lastUpdateRef = useRef(0)
 
   useEffect(() => {
@@ -60,18 +59,22 @@ export function useTuner(a4 = 440) {
         if (result && result.clarity > 0.8) {
           const noteInfo = frequencyToNote(result.frequency, a4Ref.current)
 
-          // Note-change hysteresis: large pitch jumps (>7 semitones) require more
-          // confirmation frames to prevent octave-error false readings (e.g. E4 → A2).
+          // Note-change hysteresis: a new note must win N *consecutive* frames.
+          // Keyed by MIDI note (not name) so octave errors (E2 ↔ E4) are checked too.
+          // Large jumps (>7 semitones, e.g. A2 → its 3rd harmonic E4) need more frames.
           const confirm = noteConfirmRef.current
-          if (noteInfo.name !== lastNoteRef.current) {
+          if (noteInfo.midiNote === lastMidiRef.current) {
+            confirm.midi = null   // current note re-seen: stray candidate frames don't add up
+            confirm.count = 0
+          } else {
             const semitoneJump = lastMidiRef.current != null
               ? Math.abs(noteInfo.midiNote - lastMidiRef.current)
               : 0
-            const requiredFrames = semitoneJump > 7 ? 5 : 3
-            if (noteInfo.name === confirm.name) {
+            const requiredFrames = semitoneJump > 7 ? 6 : 3
+            if (noteInfo.midiNote === confirm.midi) {
               confirm.count++
             } else {
-              confirm.name = noteInfo.name
+              confirm.midi = noteInfo.midiNote
               confirm.count = 1
             }
             if (confirm.count < requiredFrames) {
@@ -79,9 +82,10 @@ export function useTuner(a4 = 440) {
               return
             }
             // Confirmed note change
+            confirm.midi = null
+            confirm.count = 0
             centsHistoryRef.current = []
             freqHistoryRef.current = []
-            lastNoteRef.current = noteInfo.name
             lastMidiRef.current = noteInfo.midiNote
           }
 
@@ -123,6 +127,10 @@ export function useTuner(a4 = 440) {
           staleTimerRef.current = setTimeout(() => {
             setNote((prev) => prev ? { ...prev, active: false } : prev)
           }, 1500)
+        } else {
+          // silence / unclear frame breaks a run of candidate frames
+          noteConfirmRef.current.midi = null
+          noteConfirmRef.current.count = 0
         }
       } else {
         // Chord detection via FFT
