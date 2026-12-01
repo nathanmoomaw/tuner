@@ -2,6 +2,15 @@
 
 Items that require action from me (not Claude).
 
+## False-E fix → main + my phone (2026-11-30)
+
+Fix is commit `62e30b3` on `dev/v2` (note-change confirmation in `useTuner.js`).
+
+1. [ ] Test on the dev site with a real guitar: tune all 6 strings, esp. A string. Display should no longer jump to E.
+2. [ ] Ask Claude to merge `dev/v2` → `main`: `review-haiku` + `/code-review` + `/simplify` first, then PR + merge (prod deploy runs from `main`).
+3. [ ] Native build for my own phone: ask Claude for `npm run build && npx cap sync android` + rebuild `app-debug.apk` (`cd android && ./gradlew assembleDebug`), then install via `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or Android Studio ▶ Run.
+4. [ ] Re-test on the phone the same way as step 1.
+
 ## Android launch steps (2026-09-15)
 
 Fastest path to an official Play Store install for personal use — skips the public-listing requirements entirely:
