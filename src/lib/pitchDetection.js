@@ -154,12 +154,45 @@ export function detectPitch(buffer, sampleRate) {
 }
 
 /**
- * Given a frequency and reference A4, return note info.
+ * Temperaments as per-pitch-class deviations from 12-TET, in cents (C..B, root C).
+ * Applied relative to A so A4 always lands exactly on the reference pitch.
  */
-export function frequencyToNote(frequency, a4 = 440) {
+export const TEMPERAMENTS = {
+  equal: { label: 'Equal temperament', offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  // Werckmeister III (1691): four 1/4-comma narrow fifths (C-G-D-A, B-F#)
+  werckmeister3: {
+    label: 'Werckmeister III (1691)',
+    offsets: [0, -9.8, -7.8, -5.9, -9.8, -2.0, -11.7, -3.9, -7.8, -11.7, -3.9, -7.8],
+  },
+  // Thomas Young No. 2 (1799)
+  young: {
+    label: 'Thomas Young No. 2 (1799)',
+    offsets: [0, -6.1, -4.2, -2.2, -8.3, -0.1, -8.1, -2.1, -4.2, -6.2, -0.2, -8.2],
+  },
+}
+
+/**
+ * Given a frequency and reference A4, return note info.
+ * Cents are measured against the selected temperament's target for the nearest note.
+ */
+export function frequencyToNote(frequency, a4 = 440, temperament = 'equal') {
+  const offsets = (TEMPERAMENTS[temperament] || TEMPERAMENTS.equal).offsets
   const semitonesFromA4 = 12 * Math.log2(frequency / a4)
-  const roundedSemitones = Math.round(semitonesFromA4)
-  const cents = Math.round((semitonesFromA4 - roundedSemitones) * 100)
+  const centsFromA4 = semitonesFromA4 * 100
+  // Tempered target (cents from A4) for a semitone step relative to A4
+  const target = (step) => {
+    const pc = (((69 + step) % 12) + 12) % 12
+    return step * 100 + offsets[pc] - offsets[9]
+  }
+  // Nearest tempered note: check the ET-nearest note and its neighbours
+  const base = Math.round(semitonesFromA4)
+  let roundedSemitones = base
+  for (const step of [base - 1, base + 1]) {
+    if (Math.abs(centsFromA4 - target(step)) < Math.abs(centsFromA4 - target(roundedSemitones))) {
+      roundedSemitones = step
+    }
+  }
+  const cents = Math.round(centsFromA4 - target(roundedSemitones))
 
   // A4 is MIDI note 69
   const midiNote = 69 + roundedSemitones

@@ -1,5 +1,12 @@
 # Devlog
 
+## 2026-11-30 — Historical temperaments (Werckmeister III, Young 1799) + PITCH_NOTES.md
+
+- **Temperament mode**: `TEMPERAMENTS` table in `pitchDetection.js` (per-pitch-class cent offsets from 12-TET, root C). `frequencyToNote()` takes a temperament, re-anchors offsets to A so A4 always lands on the reference pitch, and picks the nearest *tempered* target (checks ET-nearest note ± 1, since offsets can move a boundary). Chord mode stays ET (names only)
+- **UI**: select under the cents sphere in Note mode. First tried it in the header: it forced a wrap at every width (header is one row ≥375px), so moved it out
+- **PITCH_NOTES.md**: caveated source for any future 432 Hz / Solfeggio / temperament copy: the 43-patient 432-vs-443 Hz RCT (PMC11755923) with its limits, 440 Hz "Nazi pitch" myth debunked, Solfeggio = Puleo 1974 numerology, "Bach used ET" myth. No such copy exists in the app yet, so nothing to replace
+- Verified: A4 reads 0¢ in every temperament; ET C4 reads −12¢ in Werckmeister III and a C raised 11.7¢ reads 0¢. Playwright: header unchanged at 360/375/1024, select fits, no horizontal scroll
+
 ## 2026-11-30 — Fix false E readings: note-change confirmation now needs consecutive frames
 
 - **Root cause (useTuner.js, not the detector)**: the note-change counter only reset when a *different* candidate appeared, never when the current note was re-detected or a frame was silent. Stray wrong frames interleaved with the right note (A2 → its 3rd harmonic E4 during pick attack/decay) kept adding up until the display flipped to E. It also compared note *names*, so E2 ↔ E4 octave errors needed no confirmation at all

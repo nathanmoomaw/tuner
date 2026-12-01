@@ -4,7 +4,7 @@ import { detectChord } from '../lib/chordDetection'
 
 const FFT_SIZE = 8192
 
-export function useTuner(a4 = 440) {
+export function useTuner(a4 = 440, temperament = 'equal') {
   const [listening, setListening] = useState(false)
   const [mode, setMode] = useState('tuner') // 'tuner' | 'chord'
   const [note, setNote] = useState(null)
@@ -18,6 +18,7 @@ export function useTuner(a4 = 440) {
   const bufferRef = useRef(null)
   const freqBufferRef = useRef(null)
   const a4Ref = useRef(a4)
+  const temperamentRef = useRef(temperament)
   const modeRef = useRef(mode)
   const runningRef = useRef(false)
   const loopRef = useRef(null)
@@ -32,6 +33,10 @@ export function useTuner(a4 = 440) {
   useEffect(() => {
     a4Ref.current = a4
   }, [a4])
+
+  useEffect(() => {
+    temperamentRef.current = temperament
+  }, [temperament])
 
   useEffect(() => {
     modeRef.current = mode
@@ -57,7 +62,7 @@ export function useTuner(a4 = 440) {
         const result = detectPitch(buffer, sampleRate)
 
         if (result && result.clarity > 0.8) {
-          const noteInfo = frequencyToNote(result.frequency, a4Ref.current)
+          const noteInfo = frequencyToNote(result.frequency, a4Ref.current, temperamentRef.current)
 
           // Note-change hysteresis: a new note must win N *consecutive* frames.
           // Keyed by MIDI note (not name) so octave errors (E2 ↔ E4) are checked too.

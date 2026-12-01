@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Up Next
+- [ ] More temperaments (quarter-comma meantone, Kirnberger III, Vallotti, just intonation) + selectable root
 - [ ] Guitar tuning presets (standard, drop D, open G, DADGAD, etc.)
 - [ ] Other instrument presets (bass, ukulele, violin, cello, etc.)
 - [ ] Native version for app store with logical single-pay price (Capacitor scaffolded, needs dev accounts)
@@ -8,6 +9,7 @@
   - Personal: sign up for Apple Developer Program ($99/yr) — lower priority
 
 ## Completed
+- [x] Historical temperaments: Werckmeister III, Thomas Young No. 2 (2026-11-30)
 - [x] Project scaffold (Vite + React)
 - [x] Mic input via Web Audio API (getUserMedia)
 - [x] Pitch detection algorithm (McLeod Pitch Method / NSDF)

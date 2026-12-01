@@ -20,7 +20,8 @@ A simple, ad-free, distraction-free web-based musical tuner. Primarily for perso
 - Guitar (standard, drop D, open tunings, etc.)
 - Bass, ukulele, violin, and other string instruments
 - Custom/arbitrary reference pitch (A4 = 432 Hz, 440 Hz, etc.)
-- Support for all common temperaments
+- Support for all common temperaments (done: Equal, Werckmeister III, Young 1799; table in `src/lib/pitchDetection.js`)
+- Pitch-history/health copy must follow `PITCH_NOTES.md` (sourced, caveated; no 432/Solfeggio myths)
 
 ### Design Direction
 - Clean, minimal, zero distractions

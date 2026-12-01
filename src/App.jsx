@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { useTuner } from './hooks/useTuner'
+import { TEMPERAMENTS } from './lib/pitchDetection'
 import { Visualizer } from './components/Visualizer'
 import { NoteWheel } from './components/NoteWheel'
 import { CentsSphere } from './components/CentsSphere'
@@ -11,7 +12,23 @@ import './App.css'
 
 const isNative = Capacitor.isNativePlatform()
 
-function TunerDisplay({ note }) {
+function TemperamentSelect({ value, onChange }) {
+  return (
+    <select
+      className="temperament-select"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label="Temperament"
+      title={`${TEMPERAMENTS[value].label}, root C`}
+    >
+      {Object.entries(TEMPERAMENTS).map(([key, t]) => (
+        <option key={key} value={key}>{t.label}</option>
+      ))}
+    </select>
+  )
+}
+
+function TunerDisplay({ note, temperament, setTemperament }) {
   const displayCents = note ? note.cents : 0
   const isActive = note?.active ?? false
 
@@ -19,6 +36,7 @@ function TunerDisplay({ note }) {
     <div className="note-display">
       <NoteWheel note={note} />
       <CentsSphere cents={displayCents} active={isActive} />
+      <TemperamentSelect value={temperament} onChange={setTemperament} />
     </div>
   )
 }
@@ -45,9 +63,10 @@ function ChordDisplay({ chord }) {
 
 function App() {
   const [a4, setA4] = useState(440)
+  const [temperament, setTemperament] = useState('equal')
   const [showViz, setShowViz] = useState(true)
   const [showInfo, setShowInfo] = useState(false)
-  const { listening, mode, setMode, note, chord, error, start, stop, analyserRef } = useTuner(a4)
+  const { listening, mode, setMode, note, chord, error, start, stop, analyserRef } = useTuner(a4, temperament)
 
   const stopWithExitFullscreen = useCallback(() => {
     stop()
@@ -160,7 +179,7 @@ function App() {
         ) : (
           <>
             {mode === 'tuner' ? (
-              <TunerDisplay note={note} />
+              <TunerDisplay note={note} temperament={temperament} setTemperament={setTemperament} />
             ) : (
               <ChordDisplay chord={chord} />
             )}
